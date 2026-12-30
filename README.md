@@ -4,6 +4,8 @@ A small Windows tray app that connects your AirPods when you open the case, show
 
 ![The app showing left, right and case battery levels, a Disconnect button and settings](docs/screenshot.png)
 
+> **Early version.** Reading battery and lid status has been tested with real AirPods Pro 2. Connecting, pairing and auto-pause are built but not yet tested on real AirPods. Please [report](../../issues) what works and what does not.
+
 ## What it does
 
 - **Connects when you open the case** or put an AirPod in. It leaves them alone while your phone is using them.
@@ -54,7 +56,7 @@ dotnet test tests/AirPodsConnector.Tests
 dotnet run --project src/AirPodsConnector
 ```
 
-Add `-- --demo` to the second command to see the window with sample data. Pushing a tag such as `v1.0.1` builds and publishes a release.
+Add `-- --demo` to the second command to see the window with sample data. Pushing a tag such as `v0.9.1` builds and publishes a release.
 
 ## How it works
 
