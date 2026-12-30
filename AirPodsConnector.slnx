@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AirPodsConnector.Core/AirPodsConnector.Core.csproj" />
+    <Project Path="src/AirPodsConnector/AirPodsConnector.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AirPodsConnector.Tests/AirPodsConnector.Tests.csproj" />
+  </Folder>
+</Solution>
