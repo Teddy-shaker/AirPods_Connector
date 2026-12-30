@@ -9,7 +9,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.9.1</Version>
+    <Version>0.9.2</Version>
     <Product>AirPods Connector</Product>
     <AssemblyTitle>AirPods Connector</AssemblyTitle>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

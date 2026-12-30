@@ -12,7 +12,7 @@ A small Windows tray app that connects your AirPods when you open the case, show
 - **Shows battery** for each AirPod and the case, in steps of 10%.
 - **Switches PC sound** to your AirPods when they connect.
 - **Keeps music sounding good.** Bluetooth drops to call quality when the AirPods mic is in use, so the app uses your PC's mic if it has one. You can turn this off.
-- **Pauses when you take one out** and resumes when you put it back.
+- **Pauses when you take one out** and resumes when you put it back. This usually takes about a second, sometimes two or three, because Windows hears from the AirPods less often than an iPhone does.
 - **Pairs new AirPods** from the app.
 
 Each of these, apart from battery and pairing, has its own switch.
@@ -57,7 +57,7 @@ dotnet test tests/AirPodsConnector.Tests
 dotnet run --project src/AirPodsConnector
 ```
 
-Add `-- --demo` to the second command to see the window with sample data. Pushing a tag such as `v0.9.2` builds and publishes a release.
+Add `-- --demo` to the second command to see the window with sample data. Pushing a tag such as `v0.9.3` builds and publishes a release.
 
 ## How it works
 

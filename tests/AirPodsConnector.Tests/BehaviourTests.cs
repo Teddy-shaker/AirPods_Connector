@@ -46,20 +46,31 @@ public class BehaviourTests
         Assert.False(p.Update(Worn(), false, At(1)).Connect);
     }
 
-    [Fact]
-    public void Removing_a_bud_pauses_and_putting_it_back_resumes()
+    private static EarAction[] Ears(params int[] worn)
     {
         var d = new EarDetector();
-        EarAction[] seen = [.. new[] { 2, 2, 1, 1, 0, 0, 1, 1, 2, 2 }.Select(d.Update).Where(a => a != EarAction.None)];
-        Assert.Equal([EarAction.Pause, EarAction.Resume], seen);
+        return [.. worn.Select(d.Update).Where(a => a != EarAction.None)];
     }
 
     [Fact]
-    public void One_bad_reading_is_ignored()
+    public void Removing_a_bud_pauses_and_putting_it_back_resumes() =>
+        Assert.Equal([EarAction.Pause, EarAction.Resume], Ears(2, 2, 1, 1, 2, 2));
+
+    [Fact]
+    public void One_message_is_enough_to_pause()
     {
-        var d = new EarDetector();
-        Assert.All(new[] { 2, 2, 0, 2, 1, 2 }.Select(d.Update).ToArray(), a => Assert.Equal(EarAction.None, a));
+        // Captured from AirPods Pro 2: the second removal was reported only once.
+        byte[] statuses = [0x2B, 0x29, 0x29, 0x29, 0x2B, 0x2B, 0x29, 0x2B];
+        Assert.Equal([EarAction.Pause, EarAction.Resume, EarAction.Pause, EarAction.Resume],
+            Ears([.. statuses.Select(b => Parse(b).WornCount!.Value)]));
     }
+
+    [Fact]
+    public void Each_bud_removed_pauses_again() => // The user may have pressed play in between.
+        Assert.Equal([EarAction.Pause, EarAction.Pause, EarAction.Resume], Ears(2, 1, 0, 1));
+
+    [Fact]
+    public void First_reading_does_nothing() => Assert.Empty(Ears(0));
 
     [Fact]
     public void Tracker_keeps_following_when_the_signal_dips()
