@@ -34,6 +34,7 @@ AirPods 1 to 5, AirPods Pro 1 to 3, and AirPods Max. AirPods Max don't report wh
 ## What it can't do
 
 - **Change noise cancellation or transparency.** That needs a custom Windows driver. Use the controls on the AirPods.
+- **Pause every single time.** AirPods don't always tell Windows that one was taken out, even when the same pair works perfectly with an iPhone. In testing with AirPods Pro 2, the left one was reported reliably and the right one only sometimes. The app can't react to a message it never gets.
 - **Take AirPods off your phone automatically.** Click **Connect** when you want them on the PC.
 - **Always tell two identical pairs apart.** If someone right next to you has the same model, the battery shown could be theirs.
 
