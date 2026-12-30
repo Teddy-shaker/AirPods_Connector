@@ -49,6 +49,7 @@ internal partial class FlyoutWindow : Window
         _autoHide.Stop();
         ApplyTheme();
         Options.Visibility = Visibility.Visible;
+        _model.Refresh();
         ShowActivated = true;
         Show();
         MoveToCorner();

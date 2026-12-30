@@ -46,7 +46,28 @@ internal sealed class FlyoutViewModel(ConnectorService service, Settings setting
 
     public IReadOnlyList<BatteryView> Batteries => service.Device?.Model.IsHeadset == true
         ? [new("Headphones", service.Status?.Left ?? default)]
-        : [new("Left", service.Status?.Left ?? default), new("Right", service.Status?.Right ?? default), new("Case", service.LastCase)];
+        : [new("Left", service.Status?.Left ?? default), new("Right", service.Status?.Right ?? default), new("Case", CaseBattery)];
+
+    private bool CaseIsLive => service.Status?.Case.Percent is not null;
+
+    private Battery CaseBattery => CaseIsLive ? service.Status!.Case : new(service.LastCase?.Percent, false);
+
+    /// <summary>Explains a case level that is old or missing.</summary>
+    public string CaseNote => service.LastCase is { } seen
+        ? $"Case level from {Ago(DateTimeOffset.Now - seen.SeenAt)}. It updates when an AirPod is in the case."
+        : "Put an AirPod in the case to see the case battery.";
+
+    public bool ShowCaseNote => ShowBatteries && !CaseIsLive && service.Device?.Model.IsHeadset == false;
+
+    private static string Ago(TimeSpan age) => age switch
+    {
+        { TotalMinutes: < 2 } => "a moment ago",
+        { TotalHours: < 1 } => $"{(int)age.TotalMinutes} minutes ago",
+        { TotalHours: < 2 } => "an hour ago",
+        { TotalDays: < 1 } => $"{(int)age.TotalHours} hours ago",
+        { TotalDays: < 2 } => "yesterday",
+        _ => $"{(int)age.TotalDays} days ago",
+    };
 
     public ObservableCollection<DeviceInformation> Nearby { get; } = [];
 

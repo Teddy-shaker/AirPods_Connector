@@ -28,14 +28,14 @@ internal sealed class ConnectorService(Settings settings, Dispatcher ui) : IDisp
     private bool _refreshing;
     private bool _changingLink;
     private int _tick;
-    private (LinkState, PairedAirPods?, AirPodsStatus?, Battery, string?)? _lastView;
+    private (LinkState, PairedAirPods?, AirPodsStatus?, int?, string?)? _lastView;
 
     public LinkState Link { get; private set; } = LinkState.Disconnected;
     public PairedAirPods? Device { get; private set; }
     public AirPodsStatus? Status { get; private set; }
 
-    /// <summary>The case only reports now and then, so its last known level is kept.</summary>
-    public Battery LastCase { get; private set; }
+    /// <summary>The last case level for this model. The case only reports while an AirPod is inside it.</summary>
+    public CaseReading? LastCase => settings.LastCase is { } c && c.ModelId == Device?.Model.Id ? c : null;
 
     /// <summary>Set when the last connect or disconnect did not work.</summary>
     public string? Problem { get; private set; }
@@ -180,12 +180,19 @@ internal sealed class ConnectorService(Settings settings, Dispatcher ui) : IDisp
     private void OnBroadcast(ulong address, int signal, AirPodsStatus status)
     {
         var now = DateTimeOffset.Now;
-        if (Device is not { } device || !_tracker.Accept(address, signal, status, device.Model.Id, now)) return;
+        if (Device is not { } device) return;
+        if (!_tracker.Accept(address, signal, status, device.Model.Id, now))
+        {
+            // Possibly the other bud, sitting in the case while this one is worn.
+            if (signal >= BroadcastTracker.MinimumSignal && Status is { Case.Percent: null } current && status.LooksLikeSamePairAs(current))
+                RememberCase(status, now);
+            return;
+        }
 
         bool news = Status != status;
         Status = status;
         _statusTime = now;
-        if (status.Case.Percent is not null) LastCase = status.Case;
+        RememberCase(status, now);
 
         bool connected = Link == LinkState.Connected;
         var decision = _autoConnect.Update(status, connected || _changingLink, now);
@@ -195,6 +202,16 @@ internal sealed class ConnectorService(Settings settings, Dispatcher ui) : IDisp
 
         if (!connected || !settings.PauseWhenRemoved) _ears.Reset();
         else if (status.WornCount is { } worn) _ = ApplyAsync(_ears.Update(worn));
+    }
+
+    private void RememberCase(AirPodsStatus status, DateTimeOffset now)
+    {
+        if (status.Case.Percent is not { } percent) return;
+        var old = LastCase;
+        if (old?.Percent == percent && now - old.SeenAt < TimeSpan.FromMinutes(1)) return; // Spare the disk.
+        settings.LastCase = new(status.Model.Id, percent, now);
+        settings.Save();
+        if (old?.Percent != percent) Changed?.Invoke();
     }
 
     private async Task ApplyAsync(EarAction action)
@@ -214,7 +231,7 @@ internal sealed class ConnectorService(Settings settings, Dispatcher ui) : IDisp
         Link = link;
 
         // Refreshes run every few seconds; only redraw when something is different.
-        var view = (link, Device, Status, LastCase, Problem);
+        var view = (link, Device, Status, LastCase?.Percent, Problem);
         if (view == _lastView) return;
         _lastView = view;
         Changed?.Invoke();
@@ -223,7 +240,6 @@ internal sealed class ConnectorService(Settings settings, Dispatcher ui) : IDisp
     private void ForgetStatus()
     {
         Status = null;
-        LastCase = default;
         Problem = null;
         _tracker.Reset();
     }
@@ -232,8 +248,8 @@ internal sealed class ConnectorService(Settings settings, Dispatcher ui) : IDisp
     public void LoadDemo()
     {
         Device = new("AirPods Pro", "", null, AirPodsModel.Find(0x2024)!);
-        Status = new(Device.Model, new(90, false), new(80, false), new(60, true), true, true, LidState.Unknown, true);
-        LastCase = Status.Case;
+        Status = new(Device.Model, new(90, false), new(80, false), default, true, true, LidState.Unknown, true);
+        settings.LastCase = new(Device.Model.Id, 60, DateTimeOffset.Now.AddMinutes(-20)); // Not saved.
         SetLink(LinkState.Connected);
     }
 

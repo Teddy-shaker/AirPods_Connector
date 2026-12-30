@@ -62,6 +62,29 @@ public class BehaviourTests
     }
 
     [Fact]
+    public void Tracker_keeps_following_when_the_signal_dips()
+    {
+        var t = new BroadcastTracker();
+        Assert.True(t.Accept(1, -60, Worn(), 0x200E, At(0)));
+        Assert.True(t.Accept(1, -85, Worn(), 0x200E, At(1)));
+        Assert.False(t.Accept(1, -95, Worn(), 0x200E, At(2)));
+        Assert.False(t.Accept(1, -85, Worn(), 0x200E, At(30))); // gone too long: must be close again
+    }
+
+    [Fact]
+    public void Two_buds_of_one_pair_are_matched_by_level()
+    {
+        // Captured from AirPods Pro 2 with both worn: the case level is not sent.
+        var worn = Parse(0x2B, buds: 0x99, box: 0x8F, lid: 0x16, link: 5, model: 0x2024);
+        Assert.Null(worn.Case.Percent);
+        Assert.Equal(2, worn.WornCount);
+
+        Assert.True(Parse(0x71, buds: 0x99, box: 0x07, model: 0x2024).LooksLikeSamePairAs(worn));
+        Assert.False(Parse(0x71, buds: 0x59, box: 0x07, model: 0x2024).LooksLikeSamePairAs(worn));
+        Assert.False(Parse(0x71, buds: 0x99, box: 0x07, model: 0x2014).LooksLikeSamePairAs(worn));
+    }
+
+    [Fact]
     public void Tracker_follows_the_closest_matching_model()
     {
         var t = new BroadcastTracker();

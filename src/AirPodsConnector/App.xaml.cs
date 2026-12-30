@@ -15,8 +15,10 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        _showSignal = new(false, EventResetMode.AutoReset, @"Local\AirPodsConnector.Show");
-        _single = new(true, @"Local\AirPodsConnector", out bool first);
+        bool demo = e.Args.Contains("--demo");
+        string name = demo ? @"Local\AirPodsConnector.Demo" : @"Local\AirPodsConnector";
+        _showSignal = new(false, EventResetMode.AutoReset, name + ".Show");
+        _single = new(true, name, out bool first);
         if (!first)
         {
             _showSignal.Set(); // Already running: ask that copy to show itself.
@@ -62,7 +64,7 @@ public partial class App : Application
         ThreadPool.RegisterWaitForSingleObject(_showSignal, (_, _) => Dispatcher.BeginInvoke(flyout.ShowFull), null, -1, false);
 
         Log.Write($"Started {typeof(App).Assembly.GetName().Version} on {Environment.OSVersion.Version}");
-        if (e.Args.Contains("--demo")) _service.LoadDemo();
+        if (demo) _service.LoadDemo();
         else _service.Start();
         if (!e.Args.Contains("--hidden")) flyout.ShowFull();
     }

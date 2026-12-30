@@ -4,6 +4,8 @@ using Microsoft.Win32;
 
 namespace AirPodsConnector;
 
+internal sealed record CaseReading(ushort ModelId, int Percent, DateTimeOffset SeenAt);
+
 internal sealed class Settings
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -18,6 +20,9 @@ internal sealed class Settings
     public bool KeepPcMicrophone { get; set; } = true;
     public bool PauseWhenRemoved { get; set; } = true;
     public bool ShowPopup { get; set; } = true;
+
+    /// <summary>The case is silent while both AirPods are out, so its last level is kept between runs.</summary>
+    public CaseReading? LastCase { get; set; }
 
     public static Settings Load()
     {

@@ -26,6 +26,13 @@ public sealed record AirPodsStatus(
     public int? WornCount => Model.IsHeadset ? null : (LeftInEar ? 1 : 0) + (RightInEar ? 1 : 0);
 
     /// <summary>
+    /// Each bud broadcasts by itself, and only one inside the case knows the case level.
+    /// Matching bud levels tell us that two senders belong to the same pair.
+    /// </summary>
+    public bool LooksLikeSamePairAs(AirPodsStatus other) =>
+        Model == other.Model && Left.Percent == other.Left.Percent && Right.Percent == other.Right.Percent;
+
+    /// <summary>
     /// Decodes Apple manufacturer data (the bytes after the company ID). Layout:
     /// [0] type, [1] length, [2] format, [3..4] model, [5] status bits, [6] bud batteries,
     /// [7] charging bits and case battery, [8] lid, [9] colour, [10] link state, [11..] encrypted.

@@ -4,7 +4,7 @@ A small Windows tray app that connects your AirPods when you open the case, show
 
 ![The app showing left, right and case battery levels, a Disconnect button and settings](docs/screenshot.png)
 
-> **Early version.** Reading battery and lid status has been tested with real AirPods Pro 2. Connecting, pairing and auto-pause are built but not yet tested on real AirPods. Please [report](../../issues) what works and what does not.
+> **Early version.** Connecting and battery levels have been tested with AirPods Pro 2 (USB-C). Other models should work but have not been tested yet. Please [report](../../issues) what works and what does not.
 
 ## What it does
 
@@ -39,6 +39,7 @@ AirPods 1 to 5, AirPods Pro 1 to 3, and AirPods Max. AirPods Max don't report wh
 
 ## Troubleshooting
 
+- **The case battery is missing or old:** AirPods only send the case level while at least one of them is in the case. The app shows the last level it saw and how old it is.
 - **It won't connect:** open the lid next to the PC and click **Connect**. If that fails, remove the AirPods in Windows Bluetooth settings and pair them again.
 - **People can't hear you on calls:** the app is using your PC's mic. Turn off **Use the PC's mic for better sound** and reconnect.
 - **Something else:** right-click the tray icon, choose **Open log file**, and include it in an [issue](../../issues). The log has no device names or addresses.
@@ -56,7 +57,7 @@ dotnet test tests/AirPodsConnector.Tests
 dotnet run --project src/AirPodsConnector
 ```
 
-Add `-- --demo` to the second command to see the window with sample data. Pushing a tag such as `v0.9.1` builds and publishes a release.
+Add `-- --demo` to the second command to see the window with sample data. Pushing a tag such as `v0.9.2` builds and publishes a release.
 
 ## How it works
 
